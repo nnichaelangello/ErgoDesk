@@ -1,6 +1,6 @@
 # ErgoDesk — AI-Based Office Sitting Posture Monitoring Software
 
-**ErgoDesk** adalah platform web berbasis **Python (Flask)** dan **HTML + CSS + Vanilla JavaScript** dengan desain bergaya Apple (*Cupertino aesthetic*) untuk memantau postur duduk kerja secara *real-time* dari sudut pandang samping (*side view* / profil kiri). Sistem mendeteksi *keypoints* tubuh menggunakan **MediaPipe Pose**, menghitung sudut biomekanis sendi, mengklasifikasikan postur duduk dengan model *Machine Learning* terbaik, mencatat durasi serta pengingat postur secara adaptif, dan menyusun ringkasan ergonomis harian lengkap dengan rekomendasi relevan yang dianalisis oleh **Groq LLM**.
+**ErgoDesk** adalah platform web untuk memantau postur duduk kerja secara *real-time* dari sudut pandang samping (*side view* / profil kiri). Sistem mendeteksi *keypoints* tubuh menggunakan **MediaPipe Pose**, menghitung sudut biomekanis sendi, mengklasifikasikan postur duduk dengan model *Machine Learning* terbaik, mencatat durasi serta pengingat postur secara adaptif, dan menyusun ringkasan ergonomis harian lengkap dengan rekomendasi relevan yang dianalisis oleh **LLM**.
 
 ---
 
@@ -24,7 +24,7 @@
                         │
                         ▼
 [4. Integrasi & Deployment Platform ErgoDesk]
-   Flask Backend (app.py, posture_engine.py, llm_analyzer.py) + Vanilla Web UI + Groq LLM
+   Flask Backend (app.py, posture_engine.py, llm_analyzer.py) + Web + LLM
 ```
 
 ---
@@ -84,7 +84,7 @@ Evaluasi dilakukan pada **34 sampel uji (17 subjek baru)**:
 | `uncorrected (0)` | 0,88 | 0,82 | 0,85 | 17 |
 | `corrected (1)` | 0,83 | 0,88 | 0,86 | 17 |
 
-### 3.2 Hasil Evaluasi Baseline Tabular Sudut (`models/tabular_best_model/experiment_results.json`, `12` Fitur $X$)
+### 3.2 Hasil Evaluasi Baseline Tabular Sudut (`12` Fitur $X$)
 
 Evaluasi 5 model pada *split* subjek yang sama (`136` train / `34` test):
 
@@ -95,8 +95,6 @@ Evaluasi 5 model pada *split* subjek yang sama (`136` train / `34` test):
 | **MLP** *(128, 64)* | 0,7059 | 0,6842 | 0,7647 | 0,7222 | 0,7049 | 0,7232 |
 | **LogisticRegression** | 0,7059 | 0,6522 | 0,8824 | 0,7500 | 0,6964 | 0,8443 |
 | **DecisionTree** | 0,6176 | 0,5909 | 0,7647 | 0,6667 | 0,6092 | 0,6176 |
-
-*Confusion Matrix `RandomForest` Tabular:* `TP = 14`, `TN = 12`, `FP = 5`, `FN = 3`.
 
 ### 3.3 Hasil Diskusi
 
@@ -111,7 +109,7 @@ Evaluasi 5 model pada *split* subjek yang sama (`136` train / `34` test):
 ### 4.1 Arsitektur Sistem
 
 ```text
-[Frontend: Vanilla HTML + CSS + JS (Apple-Style UI)]
+[Frontend:]
    ├── Webcam Stream (Side-View) / Sample Photo / Upload Image
    └── Canvas Skeleton & Angle Overlay + Duration Timers + Daily Summary UI
             │  (HTTP POST /api/analyze_frame, /api/daily_summary/recommendations)
@@ -126,29 +124,7 @@ Evaluasi 5 model pada *split* subjek yang sama (`136` train / `34` test):
          └── Fallback Biomechanical Rule Engine (jika offline)
 ```
 
-### 4.2 Struktur Direktori `website/`
-
-```text
-website/
-├── app.py                     # Server Flask & REST API endpoints
-├── posture_engine.py          # MediaPipe Pose + kalkulasi 13 fitur + inferensi RandomForest
-├── llm_analyzer.py            # Analisis ringkasan harian via Groq LLM (+ rule fallback)
-├── .env                       # Konfigurasi GROQ_API_KEY & GROQ_MODEL
-├── requirements.txt           # Daftar dependensi Python
-├── models/
-│   ├── pose_landmarker_lite.task
-│   ├── ergodesk_mediapipe_pipeline.joblib
-│   ├── ergodesk_mediapipe_metadata.joblib
-│   ├── mediapipe_sitting_features.csv
-│   └── tabular_best_model/    # Artefak eksperimen baseline tabular & experiment_results.json
-├── templates/index.html       # Antarmuka utama ErgoDesk
-└── static/
-    ├── css/style.css          # Desain Apple-style, glassmorphism, & animasi spring
-    ├── js/app.js              # Kontrol webcam, overlay skeleton, timer, & Groq summary
-    └── samples/               # Foto sampel side-view untuk uji coba tanpa webcam
-```
-
-### 4.3 Fitur-Fitur Utama Platform
+### 4.2 Fitur-Fitur Utama Platform
 
 1. **Real-Time Sitting Posture Detection**
    - Mengakses webcam (disarankan posisi **tampak samping / profil kiri** agar selaras dengan data latih), serta menyediakan mode **Sample** dan **Upload** untuk pengujian tanpa kamera.
@@ -156,24 +132,18 @@ website/
 2. **Sitting Duration Monitoring & Reminder**
    - Menghitung akumulasi waktu **Ergonomically adjusted**, **Habitual / uncorrected**, **Total monitoring**, serta frekuensi perubahan postur.
    - Dilengkapi *habitual streak progress bar* dan ambang waktu pengingat yang dapat dikonfigurasi (`15 detik` demo hingga `30 menit`) dengan notifikasi *Dynamic-Island* dan nada pengingat lembut.
-3. **Daily Ergonomic Summary (Groq LLM)**
+3. **Daily Ergonomic Summary (LLM)**
    - Menampilkan grafik distribusi donat harian, tabel rekap durasi, frekuensi postur yang perlu diperbaiki, dan rata-rata sudut *neck/trunk*.
    - Mengirimkan metrik aktual ke **Groq LLM** (`openai/gpt-oss-20b`) untuk menghasilkan **hanya rekomendasi yang relevan** dengan kondisi data pengguna (tanpa chatbot maupun prediksi penyakit).
 
 ---
 
-## 5. Cara Menjalankan Website di Lokal
+<img width="1917" height="1198" alt="Cuplikan layar 2026-12-03 123957" src="https://github.com/user-attachments/assets/0b8700e0-c99c-426c-90ed-1ac064c958ee" />
 
-1. Buka **Command Prompt (CMD)** atau **PowerShell**, lalu masuk ke folder `website`:
+<img width="1917" height="1198" alt="Cuplikan layar 2026-12-03 124027" src="https://github.com/user-attachments/assets/273da2dd-e221-4a80-8968-7ea044a59fa1" />
 
-```powershell
-cd "c:\Users\Michael Angello\Documents\Michael\Lomba\ICIIC\website"
-```
+<img width="1917" height="1198" alt="Cuplikan layar 2026-12-03 124046" src="https://github.com/user-attachments/assets/69e6e022-15b7-406a-9ec0-781d1b5a05f7" />
 
-2. Jalankan server Flask menggunakan virtual environment `.venv`:
+<img width="1917" height="1198" alt="Cuplikan layar 2026-12-03 124052" src="https://github.com/user-attachments/assets/e6b1bbad-847e-4c3d-a0dc-ab6d4ff809ef" />
 
-```powershell
-.\.venv\Scripts\python.exe app.py
-```
-
-3. Setelah muncul `* Running on http://127.0.0.1:5000`, buka **`http://127.0.0.1:5000`** di browser. Tekan **`Ctrl + C`** di terminal untuk menghentikan server.
+<img width="1917" height="1198" alt="Cuplikan layar 2026-12-03 124106" src="https://github.com/user-attachments/assets/a906bc79-1583-4302-be5b-1eeb84f104bc" />
